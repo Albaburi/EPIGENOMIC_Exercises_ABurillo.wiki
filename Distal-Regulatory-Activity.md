@@ -167,6 +167,48 @@ wc -l regulatory_elements.chr1.sigmoid_colon.tsv
 
 
 ### TASK 4
+We copy the file to the current directory.
+
+```
+cp ../ATAC-seq/annotation/gencode.v24.protein.coding.gene.body.bed annotation/
+
+cd annotation 
+
+ls #We see if the file is in the folder
+
+cd ..
+
+cut -f-2 analyses/bigBed.peaks.ids.txt |\
+while read filename tissue; do 
+  bedtools intersect -a annotation/gencode.v24.protein.coding.gene.body.bed -b data/bed.files/"$filename".bed -wb|\
+  sort -u > analyses/chr1.peaks."$tissue"_outside.bed
+done
+```
+
+### We create the gene.starts.sigmoid_colon.tsv
+
+```
+cd analyses
+
+awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}' chr1.peaks.sigmoid_colon_outside.bed > gene.starts.sigmoid_colon.tsv
+
+head gene.starts.sigmoid_colon.tsv
+```
+### We create the gene.starts.stomach.tsv
+
+```
+cd analyses
+
+awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}' chr1.peaks.stomach_outside.bed > gene.starts.sigmoid_colon.tsv
+
+head gene.starts.stomach.tsv
+```
+
+
+### TASK 5
+
+
+
 
 
 
