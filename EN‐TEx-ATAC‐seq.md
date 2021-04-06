@@ -65,9 +65,8 @@ cut -f1 analyses/data/bigBed.files/bigBedPeaks.txt | while read filename; do   w
 ### Check the integrity 
 We can check the integrity by verifying their MD5 hash.
 
+´´´
 for file_type in bigBed; do
-
-  # retrieve original MD5 hash from the metadata
   ../bin/selectRows.sh <(cut -f1 analyses/"$file_type".*.ids.txt) metadata.tsv | cut -f1,45 > data/"$file_type".files/md5sum.txt
 
   # compute MD5 hash on the downloaded files 
