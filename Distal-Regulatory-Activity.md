@@ -261,6 +261,9 @@ if difference < X: # if this absolute value is lower than maximumDistance
 print "\t".join([selectedGene, str(selectedGeneStart), str(X)])
 
 ```
+
+[script_modified](https://drive.google.com/file/d/1IQtjvIaGZbGaMrrIwsrr1faK_Gu3GaxM/view?usp=sharing)
+
 ### Make sure that the Script is working
 
 ```
