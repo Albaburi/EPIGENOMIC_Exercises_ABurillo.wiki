@@ -35,14 +35,46 @@ cd regulatory_elements
 
 ```
 mkdir analyses
-mkdir data
-mkdir data/bigBed.files
 
+mkdir data
+
+cd data 
+
+mkdir bigBed.files
+
+cd ..
 ```
 ### We download the metadata
 
 ```
 ../bin/download.metadata.sh "https://www.encodeproject.org/metadata/?type=Experiment&replicates.library.biosample.donor.uuid=d370683e-81e7-473f-8475-7716d027849b&status=released&assembly=GRCh38&biosample_ontology.term_name=sigmoid+colon&biosample_ontology.term_name=stomach&assay_slims=DNA+binding"
+```
+
+### H3K4me1 
+
+```
+grep -F H3K4me1 metadata.tsv |\
+grep -F "bigBed_narrowPeak" |\
+grep -F "pseudoreplicated_peaks" |\
+grep -F "GRCh38" |\
+awk 'BEGIN{FS=OFS="\t"}{print $1, $10, $22}' |\
+sort -k2,2 -k1,1r |\
+sort -k2,2 -u > analyses/bigBed.peaks.ids.txt
+
+cut -f1 analyses/bigBed.peaks.ids.txt |\
+while read filename; do
+  wget -P data/bigBed.files "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed"
+done
+```
+
+### Convert them into bed files
+
+```
+cut -f1 analyses/bigBed.peaks.ids.txt|\
+while read filename; do
+  bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed
+done
+
 ```
 
 ### H3K27ac
@@ -65,39 +97,81 @@ done
 ### Convert them into bed files
 
 ```
-mkdir data/bed.files
+
 cut -f1 analyses/bigBed.peaks.ids.txt|\
 while read filename; do
   bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed
 done
 ```
 
-### H3K4me1
+### Intersecting the peaks of H3K27ac and H3K4me1 from the sigmoid colon sample.
 
 ```
-grep -F H3K4me1 metadata.tsv |\
-grep -F "bigBed_narrowPeak" |\
-grep -F "pseudoreplicated_peaks" |\
-grep -F "GRCh38" |\
-awk 'BEGIN{FS=OFS="\t"}{print $1, $10, $22}' |\
-sort -k2,2 -k1,1r |\
-sort -k2,2 -u > analyses/bigBed.peaks.ids.txt
+cd analyses
 
-cut -f1 analyses/bigBed.peaks.ids.txt |\
-while read filename; do
-  wget -P data/bigBed.files "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed"
-done
+mkdir peaks.analysis
+
+cd ..
+
+for tissue in stomach sigmoid_colon; do   cat ../ATAC-seq/analyses/genes.with.peaks."$tissue"_outside.bed > annotation/open.outside.genes."$tissue".bed; done
 ```
-
-### Convert them into bed files
+### List of candidate distal regulatory elements for each tissue
 
 ```
-mkdir data/bed.files
-cut -f1 analyses/bigBed.peaks.ids.txt|\
-while read filename; do
-  bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed
-done
+cut -f-2 analyses/bigBed.peaks.ids.txt |while read filename tissue; do    bedtools intersect -a data/bed.files/"$filename".bed -b analyses/peaks.analysis/genes.outside.peaks.stomach.txt -wa|  sort -u > analyses/peaks.analysis/regulatory_elements."$tissue".txt; done
 ```
+
+
+### List of candidate distal regulatory elements for Sigmoid Colon 
+
+```
+wc -l regulatory_elements.sigmoid_colon.txt
+``` 
+
+
+22.515 regulatory_elements.sigmoid_colon.txt
+
+
+
+### List of candidate distal regulatory elements for Stomach
+```
+wc -l regulatory_elements.stomach.txt
+```
+
+31.510 regulatory_elements.stomach.txt
+
+### TASK 3 
+Chr 1 regulatory elements
+
+
+### In stomach
+```
+cd ..
+
+awk '$1=="chr1"' analyses/peaks.analysis/regulatory_elements.stomach.txt | awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}' > regulatory_elements.chr1.stomach.tsv
+
+wc -l regulatory_elements.chr1.stomach.tsv
+```
+3.340 regulatory_elements.chr1.stomach.tsv
+
+
+### In Sigmoid colon
+```
+cd ..
+
+awk '$1=="chr1"' analyses/peaks.analysis/regulatory_elements.sigmoid_colon.txt | awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}' > regulatory_elements.chr1.sigmoid_colon.tsv
+
+wc -l regulatory_elements.chr1.sigmoid_colon.tsv
+```
+2.403 regulatory_elements.chr1.sigmoid_colon.tsv
+
+
+### TASK 4
+
+
+
+
+
 
 
 
