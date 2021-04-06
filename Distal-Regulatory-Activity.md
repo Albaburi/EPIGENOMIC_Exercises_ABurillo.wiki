@@ -211,7 +211,7 @@ Donwload the script
 wget https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py
 ```
 
-Python script
+Python modified script
 
 ```
 #!/usr/bin/env python
@@ -234,23 +234,23 @@ parser.add_option("-s", "--start", dest="start")
 options, args = parser.parse_args()
 
 open_input = open(options.input)
-enhancer_start = int(float(options.start.strip()))
+enhancer_start = int(options.start)
 
 
 #********
 # BEGIN *
 #********
 
-maximumDistance = 1000000 # set maximum distance to 1 Mb
+X = 1000000 # set maximum distance to 1 Mb
 selectedGene = "" # initialize the gene as empty
 selectedGeneStart = 0 # initialize the start coordinate of the gene as empty
 
 for line in open_input.readlines(): # for each line in the input file
-	gene, geneStart = line.strip().split('\t') # split the line into two columns based on a tab 
-	position = int(geneStart) # define a variable called position that correspond to the integer of the start of the gene
+	gene, y = line.strip().split('\t') # split the line into two columns based on a tab 
+	position = int(y) # define a variable called position that correspond to the integer of the start of the gene
 	difference = abs(position - enhancer_start) # compute the absolute value of the difference between position and enhancer_start
-if difference < maximumDistance: # if this absolute value is lower than maximumDistance
-		maximumDistance = difference # this value will now be your current maximumDistance
+if difference < X: # if this absolute value is lower than maximumDistance
+		X = difference # this value will now be your current maximumDistance
 		selectedGene = gene # save gene as selectedGene
 		selectedGeneStart = position # save position as selectedGeneStart
 
