@@ -140,14 +140,53 @@ wc -l genes.with.peaks.stomach.ATAC.txt
 ```		
 208.766 genes.with.peaks.stomach.ATAC.txt
 
-----------------------------------------------------------------------
+
+### Peaks at the promoter region for each tissue
+
+```
+cd analyses 
+
+mkdir peak.analyis 
+
+cd ..
+
+cat analyses/bigBed.peaks.ids.txt |\
+while read filename tissue; do 
+  bedtools intersect -a data/bed.files/"$filename".bed -b annotation/gencode.v24.protein.coding.non.redundant.TSS.bed -u -wa |\
+  sort -u > analyses/peaks.analysis/peaks.promoters."$tissue".txt
+done
+
+```
+
+### Peaks at the promoter region in Sigmoid colon
+```
+wc -l peaks.promoters.stomach.txt
+```
+44.749 peaks.promoters.stomach.txt
+
+### Peaks at the promoter region in Stomach
+```
+wc -l peaks.promoters.sigmoid_colon.txt
+```
+47.871  peaks.promoters.sigmoid_colon.txt
+
+
 
 ### BED file with gene body coordinates of protein-coding genes
 ```
+cd annotation
+
+wget https://www.encodeproject.org/files/gencode.v24.primary_assembly.annotation/@@download/gencode.v24.primary_assembly.annotation.gtf.gz
+```
+
+### Uncompress the gtf.gz file
+
+```
+cd ..
 gunzip annotation/gencode.v24.primary_assembly.annotation.gtf.gz
 ```
 
-### Obtaining peaks outside coordinates
+### Peaks outside gene coordinates 
 
 ```
 awk '$3=="gene"' annotation/gencode.v24.primary_assembly.annotation.gtf |\
@@ -156,26 +195,27 @@ cut -d ";" -f1 |\
 awk 'BEGIN{OFS="\t"}{print $1, $4, $5, $10, 0, $7, $10}' |\
 sed 's/\"//g' |\
 awk 'BEGIN{FS=OFS="\t"}$1!="chrM"{$2=($2-1); print $0}' > annotation/gencode.v24.protein.coding.gene.body.bed
-```
 
-### Peaks outside gene coordinates 
-```
-cut -f-2 analyses/bigBedATAC_peaks.txt |\
+cut -f-2 analyses/bigBed.peaks.ids.txt |\
 while read filename tissue; do 
   bedtools intersect -a annotation/gencode.v24.protein.coding.gene.body.bed -b data/bed.files/"$filename".bed -wb|\
-  sort -u > analyses/genes.with.peaks."$tissue".ATAC_outside.bed
+  sort -u > analyses/genes.with.peaks."$tissue"_outside.bed
 done
 ```
+
+
 ### Number of peaks that fall outside gene coordinates for Sigmoid Colon:
 ```
-wc -l genes.with.peaks.sigmoid_colon.ATAC_outside.bed
+wc -l genes.with.peaks.sigmoid_colon_outside.bed
 ```
- 
+83.958 genes.with.peaks.sigmoid_colon_outside.bed
+
 
 ### Number of peaks that fall outside gene coordinates for Stomach: 
 ```
-wc -l genes.with.peaks.stomach.ATAC_outside.bed
+wc -l genes.with.peaks.stomach_outside.bed
 ```
+78.332 genes.with.peaks.stomach_outside.bed
 
 
 
