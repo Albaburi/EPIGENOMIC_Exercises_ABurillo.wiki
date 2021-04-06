@@ -55,15 +55,13 @@ Now that the data is downloaded and the folders are created we can download the 
 awk '$8 == "ATAC-seq"' metadata.tsv |grep -F "bigBed_narrowPeak" |grep -F "pseudoreplicated_peaks" |grep -F "GRCh38" |awk 'BEGIN{FS=OFS="\t"}{print $1, $10, $22}' |sort -k2,2 -k1,1r | sort -k2,2 -u > bigBedPeaks.txt
 ```
 
-We moved to our folders
-
-```
-mv bigBedPeaks.txt /home/me/epigenomics_uvic/ATAC-seq/analyses/bigBed.files
-```
-
 Download those files
 ```
-cut -f1 analyses/data/bigBed.files/bigBedPeaks.txt | while read filename; do   wget -P data/bigBed.files "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed"; done
+cat metadata.tsv | grep -F "bigBed_narrowPeak" |grep -F "pseudoreplicated_peaks" |grep -F "GRCh38" |awk 'BEGIN{FS=OFS="\t"}{print $1, $10, $22}' |sort -k2,2 -k1,1r |sort -k2,2 -u > analyses/bigBed.peaks.ids.txt
+cut -f1 analyses/bigBed.peaks.ids.txt |\
+while read filename; do
+  wget -P data/bigBed.files "https://www.encodeproject.org/files/$filename/@@download/$filename.bigBed"
+done
 ```
 
 ### Check the integrity 
@@ -84,6 +82,17 @@ We can check the integrity by verifying their MD5 hash.
 
 done
 ```
+We can see the document 
+
+
+```
+cd data
+
+cd bigBed.files
+
+head md5sum.txt
+
+```
 
 
 
@@ -91,22 +100,27 @@ Convert bigBed files to BED files with bigBedToBed:
 
 
 ```
-cut -f1 analyses/bigBedPeaks.txt |while read filename; do   bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed; done
+cut -f1 analyses/bigBed.peaks.ids.txt |\
+while read filename; do
+  bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed
+done
 ```
 
 Download the list of promoters ([-2 kb, +2 Kb] from TSS) Store the file in the annotation folder. 
 
 ```
-mv /home/me/Downloads/gencode.v24.protein.coding.non.redundant.TSS.bed /home/me/epigenomics_uvic/ATAC-seq/
+cd annotation 
 
-mv gencode.v24.protein.coding.non.redundant.TSS.bed /home/me/epigenomics_uvic/ATAC-seq/annotation
+wget https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/gencode.v24.protein.coding.non.redundant.TSS.bed
+
+cd ..
 ```
 
 ## Results 
 Peaks at the promoter region in each tissue.
 
 ```
-cut -f-2 analyses/bigBedPeaks.txt |\
+cut -f-2 analyses/bigBed.peaks.ids.txt |\
 while read filename tissue; do 
   bedtools intersect -a annotation/gencode.v24.protein.coding.non.redundant.TSS.bed -b data/bed.files/"$filename".bed -wb|\
   sort -u > analyses/genes.with.peaks."$tissue".ATAC.txt;
@@ -116,30 +130,17 @@ done
 ```
 wc -l genes.with.peaks.sigmoid_colon.ATAC.txt
 ```
+225.431 genes.with.peaks.sigmoid_colon.ATAC.txt
 
-### Numbrer of peaks that intersect promoter regions for Sigmoid Colon:
-```
-wc -l analyses/peaks.analysis/genes.with.peaks.sigmoid_colon.atacseq.txt 
-```
 
 
 ### Genes in Stomach:
 ```
 wc -l genes.with.peaks.stomach.ATAC.txt
 ```		
+208.766 genes.with.peaks.stomach.ATAC.txt
 
- 
-### Numbrer of peaks that intersect promoter regions for Stomach:
-```
-wc -l analyses/peaks.analysis/genes.with.peaks.stomach.atacseq.txt 
-```
-
-
-### Gencode annotation files of the genetic code
-
-```
-mv /home/me/Downloads/gencode.v24.primary_assembly.annotation.gtf.gz /home/me/epigenomics_uvic/ATAC-seq/annotation
-```
+----------------------------------------------------------------------
 
 ### BED file with gene body coordinates of protein-coding genes
 ```
