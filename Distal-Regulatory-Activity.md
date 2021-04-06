@@ -281,6 +281,10 @@ First we open R inside shell's environment
 ```
 $R
 ```
+
+We obtain the mean an the median for each tissue
+
+```
 for (tissue in c("sigmoid_colon", "stomach")){
  my_table <- read.table(paste0("regulatoryElements.genes.distances.", tissue, ".tsv"))
  result <- paste(tissue, "Mean=", mean(my_table$V3), "Median=", median(my_table$V3))
