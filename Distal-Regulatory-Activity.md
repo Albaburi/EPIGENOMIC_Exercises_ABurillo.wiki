@@ -206,9 +206,9 @@ head gene.starts.stomach.tsv
 
 
 ### TASK 5
-Creating the script
+Donwload the script
 ```
-nano ../bin/get.distance.py
+wget https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py
 ```
 
 Python script
@@ -257,6 +257,8 @@ if difference < maximumDistance: # if this absolute value is lower than maximumD
 print "\t".join([selectedGene, str(selectedGeneStart), str(maximumDistance)])
 
 ```
+
+
 
 
 
