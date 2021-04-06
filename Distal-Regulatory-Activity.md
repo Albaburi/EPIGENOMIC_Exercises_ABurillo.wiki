@@ -194,6 +194,9 @@ awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}
 
 head gene.starts.sigmoid_colon.tsv
 ```
+
+[head_sigmoid_colon](https://drive.google.com/file/d/1EpjnSW1UjyDNy2Hq-ihpsX8I4VPeoLM1/view?usp=sharing)
+
 ### We create the gene.starts.stomach.tsv
 
 ```
@@ -204,6 +207,7 @@ awk 'BEGIN{FS=OFS="\t"}{if ($6=="+"){start=$2} else {start=$3}; print $4, start}
 head gene.starts.stomach.tsv
 ```
 
+[head_stomach](https://drive.google.com/file/d/1y2S5FsrfgHxLUImg-T2I95hdjfrOc0ie/view?usp=sharing)
 
 ### TASK 5
 Donwload the script
