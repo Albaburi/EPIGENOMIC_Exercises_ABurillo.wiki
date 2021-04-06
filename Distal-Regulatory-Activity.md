@@ -210,9 +210,9 @@ head gene.starts.stomach.tsv
 [head_stomach](https://drive.google.com/file/d/1y2S5FsrfgHxLUImg-T2I95hdjfrOc0ie/view?usp=sharing)
 
 ### TASK 5
-Donwload the script
+Modified the script
 ```
-wget https://public-docs.crg.es/rguigo/Data/bborsari/UVIC/epigenomics_course/get.distance.py
+nano ../bin/get.distance.py
 ```
 
 Python modified script
@@ -258,11 +258,36 @@ if difference < X: # if this absolute value is lower than maximumDistance
 		selectedGene = gene # save gene as selectedGene
 		selectedGeneStart = position # save position as selectedGeneStart
 
-print "\t".join([selectedGene, str(selectedGeneStart), str(maximumDistance)])
+print "\t".join([selectedGene, str(selectedGeneStart), str(X)])
 
+```
+### Make sure that the Script is working
+
+```
+python get.distance.py --input analyses/gene.starts.sigmoid_colon.tsv --start 980000
+```
+
+### TASK 6
+```
+for tissue in stomach sigmoid_colon; do
+ cat regulatory.elements.starts."$tissue".tsv | while read element start; do 
+    python get.distance.py --input gene.starts.tsv --start $start; done > regulatoryElements.genes.distances."$tissue".tsv
+done
 ```
 
 
+### TASK 7 
+First we open R inside shell's environment
+```
+$R
+```
+for (tissue in c("sigmoid_colon", "stomach")){
+ my_table <- read.table(paste0("regulatoryElements.genes.distances.", tissue, ".tsv"))
+ result <- paste(tissue, "Mean=", mean(my_table$V3), "Median=", median(my_table$V3))
+ print(result)
+}
+
+```
 
 
 
