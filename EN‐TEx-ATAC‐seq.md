@@ -65,27 +65,26 @@ cut -f1 analyses/data/bigBed.files/bigBedPeaks.txt | while read filename; do   w
 ### Check the integrity 
 We can check the integrity by verifying their MD5 hash.
 
+
+
+
 ´´´
 for file_type in bigBed; do
   ../bin/selectRows.sh <(cut -f1 analyses/"$file_type".*.ids.txt) metadata.tsv | cut -f1,45 > data/"$file_type".files/md5sum.txt
-
-  # compute MD5 hash on the downloaded files 
   cat data/"$file_type".files/md5sum.txt |\
   while read filename original_md5sum; do 
     md5sum data/"$file_type".files/"$filename"."$file_type" |\
     awk -v filename="$filename" -v original_md5sum="$original_md5sum" 'BEGIN{FS=" "; OFS="\t"}{print filename, original_md5sum, $1}' 
   done > tmp 
   mv tmp data/"$file_type".files/md5sum.txt
-
-  # make sure there are no files for which original and computed MD5 hashes differ
   awk '$2!=$3' data/"$file_type".files/md5sum.txt
 
 done
 cat data/bigBed.files/md5sum.txt
-
 ```
 
 Convert bigBed files to BED files with bigBedToBed:
+
 
 ```
 cut -f1 analyses/bigBedPeaks.txt |while read filename; do   bigBedToBed data/bigBed.files/"$filename".bigBed data/bed.files/"$filename".bed; done
