@@ -68,8 +68,7 @@ We can check the integrity by verifying their MD5 hash.
 
 
 
-´´´
-for file_type in bigBed; do
+```for file_type in bigBed; do
   ../bin/selectRows.sh <(cut -f1 analyses/"$file_type".*.ids.txt) metadata.tsv | cut -f1,45 > data/"$file_type".files/md5sum.txt
   cat data/"$file_type".files/md5sum.txt |\
   while read filename original_md5sum; do 
@@ -82,6 +81,8 @@ for file_type in bigBed; do
 done
 cat data/bigBed.files/md5sum.txt
 ```
+
+
 
 Convert bigBed files to BED files with bigBedToBed:
 
