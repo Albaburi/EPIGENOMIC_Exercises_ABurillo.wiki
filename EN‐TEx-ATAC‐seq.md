@@ -79,7 +79,6 @@ We can check the integrity by verifying their MD5 hash.
   awk '$2!=$3' data/"$file_type".files/md5sum.txt
 
 done
-cat data/bigBed.files/md5sum.txt
 ```
 
 
